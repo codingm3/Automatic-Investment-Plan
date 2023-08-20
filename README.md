@@ -1,0 +1,12 @@
+- `backtest.py`: 回测脚本
+- `config.py`: 配置文件
+- `data`: 存放历史数据的目录
+- `logs`: 存放日志文件的目录
+- `models`: 存放机器学习模型的目录
+- `strategies`: 存放交易策略的目录
+- `tests`: 存放测试脚本的目录
+- `utils`: 存放工具函数的目录
+- `.gitignore`: Git 的忽略文件
+- `README.md`: 项目说明文档
+- `requirements.txt`: Python 包依赖文件
+- `run.py`: 程序入口
