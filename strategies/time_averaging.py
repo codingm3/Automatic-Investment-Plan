@@ -159,7 +159,7 @@ def execute_investment_strategy(symbol):
 
         update_order(result, order_info)
 
-        time.sleep(60)  # 等待1小时
+        time.sleep(3600)  # 等待1小时
 
 
 
