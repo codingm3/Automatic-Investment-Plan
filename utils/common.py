@@ -15,12 +15,14 @@ logging.basicConfig(filename=f"{log_dir}/activity.log",
                     format='%(asctime)s %(levelname)s %(message)s',
                     datefmt='%a, %d %b %Y %H:%M:%S')
 
-base_url = 'https://testnet.binance.vision'
+# proxies = {'https': 'http://127.0.0.1:7890'}
+# base_url = 'https://testnet.binance.vision'
 
 api_key = CFG.get('exchange', 'api_key')
 api_secret = CFG.get('exchange', 'api_secret')
 
-client = Spot(api_key=api_key, api_secret=api_secret, base_url=base_url)
+# client = Spot(api_key=api_key, api_secret=api_secret, proxies=proxies, base_url=base_url)
+client = Spot(api_key=api_key, api_secret=api_secret)
 
 
 def get_now_time():
