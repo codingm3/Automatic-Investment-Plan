@@ -3,6 +3,7 @@ from utils.common import logging
 from utils.common import CFG, client, get_now_time
 from utils.databases import Mysql
 from utils.db_model import Order
+from utils.notification import tg_send_message
 
 # 定投策略参数
 total_investment = 100000
@@ -126,6 +127,9 @@ def execute_investment_strategy(symbol):
         logging.info(f"定投倍率: {investment_rate}")
         logging.info(f"定投金额: {investment_amount}")
         logging.info(f"投资数量: {investment_quantity}")
+        message = f"> 当前账户余额: {balance}\n > 当前ETH价格: {current_price}\n > 定投倍率: {investment_rate}\n" \
+                  f"> 定投金额: {investment_amount}\n > 投资数量: {investment_quantity}"
+        tg_send_message(message)
 
         order_info = Order(
             f_symbol=symbol,
@@ -158,6 +162,10 @@ def execute_investment_strategy(symbol):
         logging.info(result)
 
         update_order(result, order_info)
+
+        message = f"> 当前账户余额: {balance}\n > 当前ETH价格: {current_price}\n > 定投倍率: {investment_rate}\n" \
+                  f"> 定投金额: {investment_amount}\n > 投资数量: {investment_quantity}"
+        tg_send_message(message)
 
         time.sleep(3600)  # 等待1小时
 
