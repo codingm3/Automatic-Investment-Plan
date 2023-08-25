@@ -67,7 +67,6 @@ def get_3d_and_24_ma_drop(symbol):
     d3_open_price = float(result[0][1])
     d1_open_price = float(result[2][1])
     current_price = float(result[2][4])
-    # current_price = 1900
 
     d3_drop = (d3_open_price - current_price) / d3_open_price
     d1_drop = (d1_open_price - current_price) / d1_open_price
@@ -102,7 +101,7 @@ def execute_investment_strategy(symbol):
         current_price = get_symbol_price(symbol)
         investment_rate = calculate_investment_rate(current_price)
         d3_drop, d1_drop = get_3d_and_24_ma_drop(symbol)
-        investment_amount = hourly_investment
+
         if investment_rate == 100:
             investment_amount = balance
         elif d1_drop > 0.05 and d3_drop > 0.08:
@@ -127,9 +126,6 @@ def execute_investment_strategy(symbol):
         logging.info(f"定投倍率: {investment_rate}")
         logging.info(f"定投金额: {investment_amount}")
         logging.info(f"投资数量: {investment_quantity}")
-        message = f"> 当前账户余额: {balance}\n > 当前ETH价格: {current_price}\n > 定投倍率: {investment_rate}\n" \
-                  f"> 定投金额: {investment_amount}\n > 投资数量: {investment_quantity}"
-        tg_send_message(message)
 
         order_info = Order(
             f_symbol=symbol,
@@ -147,7 +143,6 @@ def execute_investment_strategy(symbol):
         session.commit()
 
         # 在此处编写执行定投操作的代码
-        # 例如，调用Binance API进行ETH买入操作
         params = {
             'symbol': symbol,
             'side': 'BUY',
@@ -163,8 +158,9 @@ def execute_investment_strategy(symbol):
 
         update_order(result, order_info)
 
-        message = f"> 当前账户余额: {balance}\n > 当前ETH价格: {current_price}\n > 定投倍率: {investment_rate}\n" \
-                  f"> 定投金额: {investment_amount}\n > 投资数量: {investment_quantity}"
+        message = f"<b>当前账户余额:</b> {balance}\n<b>当前ETH价格:</b> {current_price}\n" \
+                  f"<b>定投倍率:</b> {format(investment_rate, '.2f')}\n<b>投资数量:</b> {investment_quantity}\n" \
+                  f"<b>定投金额:</b> {format(investment_amount, '.4f')}\n"
         tg_send_message(message)
 
         time.sleep(3600)  # 等待1小时
