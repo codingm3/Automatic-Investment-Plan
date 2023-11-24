@@ -163,7 +163,7 @@ def execute_investment_strategy(symbol):
                   f"<b>定投金额:</b> {format(investment_amount, '.4f')}\n"
         tg_send_message(message)
 
-        time.sleep(3599)  # 等待1小时，2秒的执行时间
+        time.sleep(3598)  # 等待1小时，2秒的执行时间
 
 
 
