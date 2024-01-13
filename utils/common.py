@@ -8,7 +8,7 @@ PWD = os.path.dirname(os.path.realpath(__file__))
 CFG = ConfigParser()
 CFG.read(PWD + '/../config/config.ini')
 
-log_dir = os.path.join('.', 'logs')
+log_dir = os.path.join(PWD, '../logs')
 logging.basicConfig(filename=f"{log_dir}/activity.log",
                     filemode="a",
                     level=logging.INFO,
