@@ -94,76 +94,76 @@ def update_order(result, order_info):
 
 # 执行定投策略
 def execute_investment_strategy(symbol):
-    while True:
-        balance = get_account_balance('USDT')
-        if balance < 10:
-            break
-        current_price = get_symbol_price(symbol)
-        investment_rate = calculate_investment_rate(current_price)
-        d3_drop, d1_drop = get_3d_and_24_ma_drop(symbol)
+    # while True:
+    balance = get_account_balance('USDT')
+    if balance < 10:
+        exit()
+    current_price = get_symbol_price(symbol)
+    investment_rate = calculate_investment_rate(current_price)
+    d3_drop, d1_drop = get_3d_and_24_ma_drop(symbol)
 
-        if investment_rate == 100:
-            investment_amount = balance
-        elif d1_drop > 0.05 and d3_drop > 0.08:
-            if balance > (total_investment * drop_investment_rate):
-                investment_amount = total_investment * drop_investment_rate
-            else:
-                investment_amount = balance
+    if investment_rate == 100:
+        investment_amount = balance
+    elif d1_drop > 0.05 and d3_drop > 0.08:
+        if balance > (total_investment * drop_investment_rate):
+            investment_amount = total_investment * drop_investment_rate
         else:
-            # 计算每小时定投金额
-            hourly_investment_amount = hourly_investment * investment_rate
-            if hourly_investment_amount > balance:
-                investment_amount = balance
-            else:
-                investment_amount = hourly_investment_amount
+            investment_amount = balance
+    else:
+        # 计算每小时定投金额
+        hourly_investment_amount = hourly_investment * investment_rate
+        if hourly_investment_amount > balance:
+            investment_amount = balance
+        else:
+            investment_amount = hourly_investment_amount
 
-        # 根据价格计算定投的数量，并进行格式化
-        investment_quantity = investment_amount / current_price
-        investment_quantity = float(format(investment_quantity, '.4f'))
+    # 根据价格计算定投的数量，并进行格式化
+    investment_quantity = investment_amount / current_price
+    investment_quantity = float(format(investment_quantity, '.4f'))
 
-        logging.info(f"当前账户余额: {balance}")
-        logging.info(f"当前ETH价格: {current_price}")
-        logging.info(f"定投倍率: {investment_rate}")
-        logging.info(f"定投金额: {investment_amount}")
-        logging.info(f"投资数量: {investment_quantity}")
+    logging.info(f"当前账户余额: {balance}")
+    logging.info(f"当前ETH价格: {current_price}")
+    logging.info(f"定投倍率: {investment_rate}")
+    logging.info(f"定投金额: {investment_amount}")
+    logging.info(f"投资数量: {investment_quantity}")
 
-        order_info = Order(
-            f_symbol=symbol,
-            f_price=current_price,
-            f_orig_qty=investment_quantity,
-            f_cummulative_quote_qty=investment_amount,
-            f_type="LIMIT",
-            f_side="BUY",
-            f_exchange=exchange,
-            f_status="CREATE",
-            f_strategy_id="1",
-            f_created_at=get_now_time()
-        )
-        session.add(order_info)
-        session.commit()
+    order_info = Order(
+        f_symbol=symbol,
+        f_price=current_price,
+        f_orig_qty=investment_quantity,
+        f_cummulative_quote_qty=investment_amount,
+        f_type="LIMIT",
+        f_side="BUY",
+        f_exchange=exchange,
+        f_status="CREATE",
+        f_strategy_id="1",
+        f_created_at=get_now_time()
+    )
+    session.add(order_info)
+    session.commit()
 
-        # 在此处编写执行定投操作的代码
-        params = {
-            'symbol': symbol,
-            'side': 'BUY',
-            'type': 'LIMIT',
-            'timeInForce': 'GTC',
-            'quantity': investment_quantity,
-            'price': current_price,
-            'newClientOrderId': order_info.f_id
-        }
+    # 在此处编写执行定投操作的代码
+    params = {
+        'symbol': symbol,
+        'side': 'BUY',
+        'type': 'LIMIT',
+        'timeInForce': 'GTC',
+        'quantity': investment_quantity,
+        'price': current_price,
+        'newClientOrderId': order_info.f_id
+    }
 
-        result = client.new_order(**params)
-        logging.info(result)
+    result = client.new_order(**params)
+    logging.info(result)
 
-        update_order(result, order_info)
+    update_order(result, order_info)
 
-        message = f"<b>当前账户余额:</b> {balance}\n<b>当前ETH价格:</b> {current_price}\n" \
-                  f"<b>定投倍率:</b> {format(investment_rate, '.2f')}\n<b>投资数量:</b> {investment_quantity}\n" \
-                  f"<b>定投金额:</b> {format(investment_amount, '.4f')}\n"
-        tg_send_message(message)
+    message = f"<b>当前账户余额:</b> {balance}\n<b>当前ETH价格:</b> {current_price}\n" \
+              f"<b>定投倍率:</b> {format(investment_rate, '.2f')}\n<b>投资数量:</b> {investment_quantity}\n" \
+              f"<b>定投金额:</b> {format(investment_amount, '.4f')}\n"
+    tg_send_message(message)
 
-        time.sleep(3598)  # 等待1小时，2秒的执行时间
+    # time.sleep(3598)  # 等待1小时，2秒的执行时间
 
 
 
