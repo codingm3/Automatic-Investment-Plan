@@ -7,11 +7,11 @@ from utils.notification import tg_send_message
 
 # 定投策略参数
 total_investment = 100000
-investment_day = 365
+investment_day = 180
 drop_investment_rate = 0.03
 daily_investment = total_investment / investment_day  # 每天定投金额
 hourly_investment = daily_investment / 24  # 每小时定投金额
-highest_price = 4800  # ETH的历史最高价
+highest_price = 5000  # ETH的历史最高价
 exchange = CFG.get('exchange', 'exchange')
 session = Mysql().orm_session()
 
@@ -158,7 +158,9 @@ def execute_investment_strategy(symbol):
 
     update_order(result, order_info)
 
-    message = f"<b>当前账户余额:</b> {balance}\n<b>当前ETH价格:</b> {current_price}\n" \
+    currency = symbol.split('USDT')[0]
+
+    message = f"<b>当前账户余额:</b> {balance}\n<b>当前{currency}价格:</b> {current_price}\n" \
               f"<b>定投倍率:</b> {format(investment_rate, '.2f')}\n<b>投资数量:</b> {investment_quantity}\n" \
               f"<b>定投金额:</b> {format(investment_amount, '.4f')}\n"
     tg_send_message(message)
