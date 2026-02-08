@@ -1,4 +1,5 @@
 import time
+import asyncio
 from utils.common import logging
 from utils.common import CFG, client, get_now_time
 from utils.databases import Mysql
@@ -20,9 +21,8 @@ session = Mysql().orm_session()
 def get_symbol_price(symbol):
     # 在此处编写获取ETH价格的代码
     # 返回当前ETH价格
-    result = client.ticker_price(symbol)
-
-    return float(result['price'])  # 示例值，假设当前ETH价格为2500 USDT
+    result = client.rest_api.ticker_price(symbol)
+    return float(result.data().actual_instance.price)  # 示例值，假设当前ETH价格为2500 USDT
 
 
 # 计算定投倍率
@@ -48,11 +48,13 @@ def calculate_investment_rate(current_price):
 
 
 def get_account_balance(currency):
-    result = client.account()
+    result = client.rest_api.get_account()
     balance = 0
-    for event in result['balances']:
-        if currency == event['asset']:
-            balance = event['free']
+    logging.info(result.data())
+    balances = result.data().balances
+    for event in result.data().balances:
+        if currency == event.asset:
+            balance = event.free
             break
 
     return float(balance)
@@ -62,11 +64,13 @@ def get_account_balance(currency):
 def get_3d_and_24_ma_drop(symbol):
     # 在此处编写获取24小时、3日均线跌幅的代码
     # 返回24小时均线跌幅
-    result = client.klines(symbol, "1d", limit=3)
+    result = client.rest_api.klines(symbol, "1d", limit=3)
 
-    d3_open_price = float(result[0][1])
-    d1_open_price = float(result[2][1])
-    current_price = float(result[2][4])
+    kline_data = result.data()  # ← KlinesResponse 对象
+
+    d3_open_price = float(kline_data[0][1])
+    d1_open_price = float(kline_data[2][1])
+    current_price = float(kline_data[2][4])
 
     d3_drop = (d3_open_price - current_price) / d3_open_price
     d1_drop = (d1_open_price - current_price) / d1_open_price
@@ -75,15 +79,15 @@ def get_3d_and_24_ma_drop(symbol):
 
 
 def update_order(result, order_info):
-    order_info.f_transact_time = result['transactTime']
-    order_info.f_executed_qty = result['executedQty']
-    order_info.f_status = result['status']
-    order_info.f_ex_order_id = result['orderId']
+    order_info.f_transact_time = result.transact_time
+    order_info.f_executed_qty = result.executed_qty
+    order_info.f_status = result.status
+    order_info.f_ex_order_id = result.order_id
     fee = 0
     fee_currency = 'USDT'
-    for event in result['fills']:
-        fee = fee + float(event['commission'])
-        fee_currency = event['commissionAsset']
+    for event in result.fills:
+        fee = fee + float(event.commission)
+        fee_currency = event.commission_asset
 
     order_info.f_fee = fee
     order_info.f_fee_currency = fee_currency
@@ -147,14 +151,14 @@ def execute_investment_strategy(symbol):
         'symbol': symbol,
         'side': 'BUY',
         'type': 'LIMIT',
-        'timeInForce': 'GTC',
+        'time_in_force': 'GTC',
         'quantity': investment_quantity,
         'price': current_price,
-        'newClientOrderId': order_info.f_id
+        'new_client_order_id': order_info.f_id
     }
 
-    result = client.new_order(**params)
-    logging.info(result)
+    result = client.rest_api.new_order(**params).data()
+    # logging.info(result)
 
     update_order(result, order_info)
 
@@ -163,7 +167,7 @@ def execute_investment_strategy(symbol):
     message = f"<b>当前账户余额:</b> {balance}\n<b>当前{currency}价格:</b> {current_price}\n" \
               f"<b>定投倍率:</b> {format(investment_rate, '.2f')}\n<b>投资数量:</b> {investment_quantity}\n" \
               f"<b>定投金额:</b> {format(investment_amount, '.4f')}\n"
-    tg_send_message(message)
+    asyncio.run(tg_send_message(message))
 
     # time.sleep(3598)  # 等待1小时，2秒的执行时间
 
