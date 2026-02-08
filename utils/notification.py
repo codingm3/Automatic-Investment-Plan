@@ -5,9 +5,9 @@ from utils.common import CFG
 bot_token = CFG.get('telegram', 'token')
 chat_id = CFG.get('telegram', 'chat_id')
 
-proxy = HTTPXRequest(proxy='http://127.0.0.1:7890')
-bot = telegram.Bot(token=bot_token, request=proxy)
-# bot = telegram.Bot(token=bot_token)
+# proxy = HTTPXRequest(proxy='http://127.0.0.1:7890')
+# bot = telegram.Bot(token=bot_token, request=proxy)
+bot = telegram.Bot(token=bot_token)
 
 
 async def tg_send_message(text):
