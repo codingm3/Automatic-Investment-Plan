@@ -8,7 +8,7 @@ from utils.notification import tg_send_message
 
 # 定投策略参数
 total_investment = 100000
-investment_day = 180
+investment_day = 360
 drop_investment_rate = 0.03
 daily_investment = total_investment / investment_day  # 每天定投金额
 hourly_investment = daily_investment / 24  # 每小时定投金额
